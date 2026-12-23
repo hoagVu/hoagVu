@@ -32,8 +32,8 @@
   <a href="https://ui.hoagvu.dev"><img src="assets/project-ui.svg" width="415" alt="@hoag/ui: React design system on Radix and Tailwind"></a>
   <a href="https://builder.hoagvu.dev"><img src="assets/project-builder.svg" width="415" alt="Form Builder: Drag-and-drop forms, exported as JSON"></a>
   <a href="https://space.hoagvu.dev/en"><img src="assets/project-space.svg" width="415" alt="Universe 3D: The solar system and physics, explorable in 3D"></a>
-  <a href="https://sketch.hoagvu.dev"><img src="assets/project-sketch.svg" width="415" alt="Anatomy: Open 3D anatomy atlas for medical students"></a>
-  <a href="https://tarot.hoagvu.dev/en"><img src="assets/project-tarot.svg" width="415" alt="Tarot: A 3D card table with readings written by AI"></a>
+  <a href="https://sketch.hoagvu.dev/en"><img src="assets/project-sketch.svg" width="415" alt="Anatomy: Open 3D anatomy atlas for medical students"></a>
+  <a href="https://tarot.hoagvu.dev"><img src="assets/project-tarot.svg" width="415" alt="Tarot: A 3D card table with readings written by AI"></a>
   <a href="https://hoagvu.dev/en"><img src="assets/project-blog.svg" width="415" alt="Blog: Notes on React, JavaScript and web security"></a>
 </p>
 
