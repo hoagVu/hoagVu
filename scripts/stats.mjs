@@ -1,8 +1,14 @@
 // Draws assets/activity.svg and assets/languages.svg from the GitHub API.
 // Run by .github/workflows/stats.yml. Locally: GITHUB_TOKEN=... node scripts/stats.mjs
+//
+// STATS_TOKEN (optional) is a fine-grained token with read-only Metadata access to all repositories.
+// With it, the languages card also counts private repositories; without it, only public ones.
+// This repository and its logs are public, so never print a repository name here.
 import { readFile, writeFile } from "node:fs/promises";
 
 const LOGIN = process.env.GITHUB_REPOSITORY_OWNER || "hoagVu";
+const API = process.env.GITHUB_API_URL || "https://api.github.com";
+const STATS_TOKEN = process.env.STATS_TOKEN;
 const root = new URL("..", import.meta.url);
 
 const query = `query ($login: String!) {
@@ -15,11 +21,6 @@ const query = `query ($login: String!) {
     }
     repositories(first: 100, privacy: PUBLIC, isFork: false, ownerAffiliations: OWNER) {
       totalCount
-      nodes {
-        languages(first: 20, orderBy: { field: SIZE, direction: DESC }) {
-          edges { size node { name color } }
-        }
-      }
     }
   }
 }`;
@@ -81,13 +82,54 @@ const activity = card(
   `<text x="20" y="56" class="b" font-size="38" fill="#fff">${num(totalContributions)}</text><text x="20" y="80" font-size="15" fill="#b9c7d8">contributions in the last year</text>${bars}${facts}`,
 );
 
-// Languages: share of code size over public, non-fork repositories.
+// Languages: share of code size over the owner's non-fork repositories.
+const rest = async (path) => {
+  const response = await fetch(`${API}${path}`, {
+    headers: {
+      Authorization: `Bearer ${STATS_TOKEN || process.env.GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`GitHub API ${response.status} while reading languages${STATS_TOKEN ? " (is STATS_TOKEN expired?)" : ""}`);
+  }
+  return response.json();
+};
+const repos = [];
+for (let page = 1; ; page++) {
+  const batch = await rest(
+    STATS_TOKEN
+      ? `/user/repos?affiliation=owner&per_page=100&page=${page}`
+      : `/users/${LOGIN}/repos?type=owner&per_page=100&page=${page}`,
+  );
+  repos.push(...batch);
+  if (batch.length < 100) break;
+}
+// GitHub's own language colors; anything else falls back to grey.
+const COLORS = {
+  JavaScript: "#f1e05a",
+  TypeScript: "#3178c6",
+  HTML: "#e34c26",
+  CSS: "#663399",
+  SCSS: "#c6538c",
+  Less: "#1d365d",
+  MDX: "#fcb32c",
+  Vue: "#41b883",
+  Python: "#3572A5",
+  Java: "#b07219",
+  Shell: "#89e051",
+  Go: "#00ADD8",
+  Rust: "#dea584",
+  GDScript: "#355570",
+  GLSL: "#5686a5",
+  Dockerfile: "#384d54",
+};
 const sizes = new Map();
-for (const repo of repositories.nodes) {
-  for (const { size, node } of repo.languages.edges) {
-    const entry = sizes.get(node.name) ?? { size: 0, color: node.color ?? "#8b9bb0" };
+for (const repo of repos.filter((r) => !r.fork)) {
+  for (const [name, size] of Object.entries(await rest(`/repos/${repo.full_name}/languages`))) {
+    const entry = sizes.get(name) ?? { size: 0, color: COLORS[name] ?? "#8b9bb0" };
     entry.size += size;
-    sizes.set(node.name, entry);
+    sizes.set(name, entry);
   }
 }
 const total = [...sizes.values()].reduce((sum, l) => sum + l.size, 0) || 1;
@@ -110,7 +152,7 @@ const legend = top
   })
   .join("");
 const languages = card(
-  "Most used languages in public repositories",
+  "Most used languages",
   `<text x="20" y="42" class="b" font-size="20" fill="#fff">Most used languages</text><clipPath id="r"><rect x="20" y="62" width="375" height="12" rx="6"/></clipPath><g clip-path="url(#r)">${segments}</g>${legend}`,
 );
 

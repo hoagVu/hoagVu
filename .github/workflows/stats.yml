@@ -19,6 +19,7 @@ jobs:
       - run: node scripts/stats.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
       - name: Commit the new cards
         run: |
           git config user.name "github-actions[bot]"

@@ -42,7 +42,7 @@
 <!-- Both cards are redrawn every day by .github/workflows/stats.yml -->
 <p align="center">
   <img src="assets/activity.svg" width="415" alt="Contributions in the last year">
-  <img src="assets/languages.svg" width="415" alt="Most used languages in public repositories">
+  <img src="assets/languages.svg" width="415" alt="Most used languages">
 </p>
 
 <h2 align="center">Where to find me</h2>
